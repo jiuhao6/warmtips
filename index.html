@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>温馨提示</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            height: 100vh;
+            overflow: hidden;
+            background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            font-family: "微软雅黑", "SimHei", sans-serif;
+        }
+
+        .control-panel {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 2000;
+        }
+        
+        #startBtn {
+            padding: 10px 22px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            transition: background-color 0.3s;
+        }
+        
+        #startBtn:hover {
+            background-color: #45a049;
+        }
+
+        #startBtn:disabled {
+            background-color: #9E9E9E;
+            cursor: not-allowed;
+        }
+
+        .tip-window {
+            position: absolute;
+            width: 250px;
+            height: 60px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            z-index: 1000;
+            opacity: 1;
+            animation: pop-in 0.3s ease-out, float 3s ease-in-out infinite;
+        }
+
+        @keyframes pop-in {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+    </style>
+</head>
+<body>
+    <div class="control-panel">
+        <button id="startBtn">不要点</button>
+    </div>
+
+    <script>
+        const tips = [
+            '顺顺利利', '记得多喝水', '少熬夜', '杨银', 
+            '多吃水果', '天冷了，记得多穿衣服', '照顾好自己啊', 
+            '保持好心情', '我想你了', '期待下次见面',
+            '今天过得开心吗', '记得天天开心', '别忘了休息',
+            '小心感冒', '记得吃早餐', '好好吃饭', '喝杯奶茶', 
+            '你是最棒的', '心想事成', '平安无恙', '要多笑', 
+            '感谢有你', '在干嘛'
+        ];
+        
+        const bgColors = [
+            'lightpink', 'skyblue', 'lightgreen', 'lavender', 'lightyellow', 
+            'plum', 'coral', 'bisque', 'aquamarine', 'mistyrose', 'honeydew'
+        ];
+        
+        let isRunning = false;
+        
+        function createTipWindow() {
+            if (!isRunning) return;
+            
+            const div = document.createElement('div');
+            div.className = 'tip-window';
+            
+            const tip = tips[Math.floor(Math.random() * tips.length)];
+            const bgColor = bgColors[Math.floor(Math.random() * bgColors.length)];
+            
+            div.textContent = tip;
+            div.style.backgroundColor = bgColor;
+            
+            const maxX = window.innerWidth - 250;
+            const maxY = window.innerHeight - 60;
+            const x = Math.floor(Math.random() * maxX);
+            const y = Math.floor(Math.random() * maxY);
+            div.style.left = `${x}px`;
+            div.style.top = `${y}px`;
+            
+            document.body.appendChild(div);
+        }
+        
+        function startShowingTips() {
+            if (isRunning) return;
+
+            // 👇 连续三层确认提示
+            if (!confirm("真的不要点！")) return;
+            if (!confirm("确定要点嘛？")) return;
+        
+            
+            isRunning = true;
+
+            const btn = document.getElementById('startBtn');
+            btn.style.display = "none"; // 👈 点击后隐藏按钮
+
+            const windowCount = 300;
+            const interval = 80;
+            
+            for (let i = 0; i < windowCount; i++) {
+                setTimeout(createTipWindow, i * interval);
+            }
+            
+            setTimeout(() => {
+                isRunning = false;
+            }, windowCount * interval + 1000);
+        }
+        
+        document.getElementById('startBtn').addEventListener('click', startShowingTips);
+    </script>
+</body>
+</html>
